@@ -31,8 +31,11 @@ function build_bleb_population_grid(mesh_dir, specs, varargin)
 %   'ThetaTiltDeg'    : fixed tilt for every particle, default 90 -- "flat on the
 %                       glass": the bleb-core neck axis lies entirely in the imaging
 %                       (x-y) plane, so the bleb and core sit at the same z, rather
-%                       than one stacked above the other. (0 = bleb directly above
-%                       the core, along +z.)
+%                       than one stacked above the other. NOTE: with
+%                       build_fused_bleb_mesh's rotation (Rtilt * Ry90), 0 puts the
+%                       bleb directly BELOW the core (-z, toward the glass) and 180
+%                       puts it on top (+z); 90 + L tilts the bleb up by L degrees.
+%                       See build_landing_angle_grids.m for the 45/90 deg grids.
 %   'PhiAzimuthDeg'   : fixed azimuth for every particle, default 0. Can be changed
 %                       per-particle AFTER the fact with adjust_bleb_azimuth.m --
 %                       no need to rebuild the mesh for that (rebuilding IS needed
