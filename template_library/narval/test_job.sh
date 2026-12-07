@@ -18,4 +18,4 @@ export MATLAB_PREFDIR="${SLURM_TMPDIR:-/tmp}/matlab_prefs_test"
 mkdir -p "$MATLAB_PREFDIR"
 
 cd "$REPO"
-srun matlab -batch "addpath(fullfile('$REPO','template_library')); disp(version); maxNumCompThreads(4); test_build_particle_template('$REPO'); test_build_particle_template('$REPO', 'lnp_meshes/testing_grid/blebgrid_12_09_mesh.mat', 135)"
+srun matlab -batch "addpath(fullfile('$REPO','template_library')); disp(version); maxNumCompThreads(4); test_neck_fix('$REPO'); test_build_particle_template('$REPO'); test_build_particle_template('$REPO', 'lnp_meshes/testing_grid/blebgrid_12_09_mesh.mat', 135)"

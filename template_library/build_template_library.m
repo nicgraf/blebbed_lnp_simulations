@@ -23,8 +23,10 @@ function build_template_library(root, out_root, task_id, n_tasks, varargin)
 %   'AzimuthsDeg' default 0:15:180 (blebs at landing 0/45; symmetric particles get 0 only)
 %   'Threads'     maxNumCompThreads, default $SLURM_CPUS_PER_TASK if set
 %
-% Resumable: a particle whose _tmpl.mat already exists is skipped. A failure is logged to
-% <out_root>/failed_task<id>.txt and the worker moves on.
+% Resumable: a particle whose _tmpl.mat already exists is skipped, unless it is a bleb
+% template made with a different boundary method than sys.tau_method (templates from before
+% the neck fix have no tau_method and count as 'native'); those are rebuilt in place.
+% A failure is logged to <out_root>/failed_task<id>.txt and the worker moves on.
 
     p = inputParser;
     addParameter(p, 'Sets', {fullfile('lnp_meshes', 'testing_grid'), ...
@@ -71,7 +73,7 @@ function build_template_library(root, out_root, task_id, n_tasks, varargin)
         [~, set_name] = fileparts(set_dir);
         out_dir = fullfile(out_root, set_name);
         out_fn  = fullfile(out_dir, [erase(name, '_mesh') '_tmpl.mat']);
-        if exist(out_fn, 'file'), continue; end
+        if exist(out_fn, 'file') && ~stale(out_fn, sys), continue; end
         if ~exist(out_dir, 'dir'), [~, ~] = mkdir(out_dir); end   % quiet if another worker just made it
         try
             T = build_particle_template(fullfile(root, rel), sys, opt);
@@ -90,4 +92,13 @@ function build_template_library(root, out_root, task_id, n_tasks, varargin)
         end
     end
     fprintf('task %d done\n', task_id);
+end
+
+function tf = stale(out_fn, sys)
+% true for a bleb template built with another boundary method than sys.tau_method
+    S = load(out_fn, 'T'); T = S.T;
+    if ~strcmp(T.type, 'bleb'), tf = false; return, end
+    m = 'native';
+    if isfield(T, 'tau_method'), m = T.tau_method; end
+    tf = ~strcmp(m, sys.tau_method);
 end

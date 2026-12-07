@@ -3,6 +3,37 @@
 Builds the iSCAT z-stack template for every solved particle (step 1 of the
 bleb-detection matcher) as a Slurm job array, then merges them into one file.
 
+## Re-running after the neck fix (Dec 2026)
+
+Bleb templates built before Dec 2026 are wrong: the old `'native'` boundary method gave
+the edges along the neck, where three surfaces meet, a single basis function, which made
+contrast 1.5-150x off. The default is now `'split'` (core and bleb as two closed bodies
+with a 2 nm water gap; see `bem solving/rebuild_bleb_tau.m`). Spheres were not affected.
+
+1. Check the fix on the machine you will use (a few minutes, little memory). From the
+   repo folder in MATLAB:
+   ```matlab
+   addpath('template_library'); test_neck_fix(pwd)
+   ```
+   It should end with `neck fix: PASS`.
+2. Run the same build into the SAME output folder as before. Bleb templates without
+   `tau_method = 'split'` are rebuilt in place; the 100 sphere templates are kept. On a
+   Windows workstation with 128 GB:
+   ```
+   powershell -ExecutionPolicy Bypass -File template_library\run_workstation.ps1 -Out <old templates folder> -Workers 2 -Threads 8
+   ```
+3. Memory: a 78+78 nm bleb took ~20 GB to solve; the largest (11,600 unknowns) likely
+   need ~60 GB, so allow 60 GB per worker. Each worker also checks out a MATLAB and a
+   Statistics and Machine Learning Toolbox license (nanobem calls `pdist2`).
+4. Cost: the split solve has 14% more unknowns at the median (47% max) and its 2 nm gap
+   needs finer integration; a 78+78 nm solve took 2.6x as long as before. Expect
+   1.4-2.1x the work of the first build.
+5. The merge warns about any bleb template still made with the old method.
+
+The `bem_sol` stored in the mesh files is also from the old method; `load_bleb_solution`
+now refuses it. `solve_bleb_population` re-solves those files (separate, optional run,
+only needed for the visualization scripts).
+
 What gets built, per particle (`build_particle_template.m`):
 
 - The particle is re-solved once for x- and y-polarized light (one factorization).

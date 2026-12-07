@@ -16,6 +16,12 @@ function results = image_landing_angle_largest(out_dir, cell_name)
     if nargin < 2 || isempty(cell_name), cell_name = 'blebgrid_22_22'; end
     if ~exist(out_dir, 'dir'), mkdir(out_dir); end
 
+    % white figure backgrounds even when MATLAB is in dark mode (R2025a+ has themes)
+    if ~isMATLABReleaseOlderThan('R2025a')
+        s = settings;
+        s.matlab.appearance.figure.GraphicsTheme.TemporaryValue = 'light';
+    end
+
     specs  = make_imaging_specs();
     sys    = build_imaging_system(specs);
     z      = 60;                 % nm, as in simulation.mlx

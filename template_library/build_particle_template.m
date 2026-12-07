@@ -81,8 +81,12 @@ function T = build_particle_template(fn, sys, opt)
     e_x = sol.e(:, 1:nx);       h_x = sol.h(:, 1:nx);
     e_y = sol.e(:, nx+1:end);   h_y = sol.h(:, nx+1:end);
 
+    % compare with the saved solution only if it was made with the same boundary method
+    saved_method = 'native';
+    if isfield(M, 'bem_sol') && isfield(M.bem_sol, 'tau_method'), saved_method = M.bem_sol.tau_method; end
+    if isBleb, method = sys.tau_method; else, method = 'sphere'; end
     check.rel_diff_vs_saved_x = NaN;
-    if isfield(M, 'bem_sol') && numel(M.bem_sol.e) == numel(e_x)
+    if isfield(M, 'bem_sol') && numel(M.bem_sol.e) == numel(e_x) && (~isBleb || strcmp(saved_method, method))
         check.rel_diff_vs_saved_x = norm(e_x(:) - M.bem_sol.e(:)) / norm(M.bem_sol.e(:));
     end
 
@@ -144,6 +148,7 @@ function T = build_particle_template(fn, sys, opt)
     T.nelem           = numel(tau0);
     T.center_shift_nm = shift;
     T.check           = check;
+    T.tau_method      = method;      % 'split' for correct blebs; 'native' templates are wrong
     T.optics          = struct('lambda', sys.lambda, 'NA', sys.NA, 'pol', [1 0 0], ...
                                'pixel_size_nm', sys.pixel_size_nm, 'n_glass', sys.n_glass, ...
                                'n_water', sys.n_water, 'gap', sys.gap);

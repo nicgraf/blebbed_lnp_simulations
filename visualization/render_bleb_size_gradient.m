@@ -143,7 +143,7 @@ function out = render_bleb_size_gradient(grid_dir, specs, varargin)
         ['%s does not exist -- this reuses an existing build_bleb_population_grid ' ...
          'folder, it does not create a new one. Build the grid first, or point ' ...
          '''grid_dir'' at the folder you already built.'], grid_dir);
-    if ~isfield(specs, 'tau_method') || isempty(specs.tau_method), specs.tau_method = 'native'; end
+    if ~isfield(specs, 'tau_method') || isempty(specs.tau_method), specs.tau_method = 'split'; end
     sys = build_imaging_system(specs);
 
     n = opt.NSizes;

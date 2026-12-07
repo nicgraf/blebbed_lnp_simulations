@@ -75,6 +75,10 @@ function merge_template_library(root, out_root, out_file, varargin)
         landing_deg(idx) = T.landing_deg;
         nelem(idx) = T.nelem;
         xpol_check(idx) = T.check.rel_diff_vs_saved_x;
+        if strcmp(T.type, 'bleb') && (~isfield(T, 'tau_method') || ~strcmp(T.tau_method, 'split'))
+            warning('merge_template_library:oldMethod', ...
+                '%s was built with the old neck method (wrong); rebuild it.', rows{k});
+        end
         j = j + a;
     end
 

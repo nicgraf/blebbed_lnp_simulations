@@ -32,7 +32,7 @@ function specs = make_imaging_specs()
 
     % ---- BEM ----
     specs.bem_order = 5;
-    specs.tau_method = 'native';   % 'native' | 'merge' | 'concat'(debug only); see rebuild_bleb_tau
+    specs.tau_method = 'split';    % 'split' (correct) | 'native' (old, wrong at the neck); see rebuild_bleb_tau
 
     % ---- objective + magnification (Nikon Ti2, 100x plan apo NA 1.45, 1.5x intermediate) ----
     specs.NA               = 1.45;
